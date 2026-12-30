@@ -1,0 +1,1623 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#10263A">
+<title>스키마·가설 전환 노트</title>
+<style>
+/* ===================== 1. 토큰 ===================== */
+:root{
+  --navy:#10263A; --navy-2:#173449; --navy-ink:#F7F6F2;
+  --cream:#F7F6F2; --paper:#FFFDF8; --paper-2:#F2EEE3; --paper-3:#EDE7D8;
+  --field:#FFFFFF;
+  --gold:#C89D4A; --gold-2:#D9B76A; --gold-deep:#8A6A22;
+  --gold-soft:rgba(200,157,74,.16); --gold-marker:rgba(200,157,74,.30);
+  --ink:#16242F; --ink-2:#55636D; --ink-3:#8A949B;
+  --line:rgba(16,38,58,.13); --line-2:rgba(16,38,58,.30);
+  --btn-bg:#10263A; --btn-ink:#F7F6F2;
+  --shadow:0 1px 2px rgba(16,38,58,.05), 0 14px 30px -20px rgba(16,38,58,.45);
+  --serif:"Hahmlet","Nanum Myeongjo","Noto Serif KR",serif;
+  --sans:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --num:"Bodoni Moda","Didot",Georgia,serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --navy:#16303F; --navy-2:#1B3A4B; --navy-ink:#F3EEE2;
+    --cream:#0B1620; --paper:#122330; --paper-2:#162B39; --paper-3:#1B3341;
+    --field:#0F1F2B;
+    --gold:#D9B76A; --gold-2:#E5C784; --gold-deep:#E0BF7C;
+    --gold-soft:rgba(217,183,106,.14); --gold-marker:rgba(217,183,106,.26);
+    --ink:#EDE8DC; --ink-2:#AEB9C0; --ink-3:#8C99A3;
+    --line:rgba(237,232,220,.14); --line-2:rgba(237,232,220,.32);
+    --btn-bg:#D9B76A; --btn-ink:#10263A;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 18px 34px -22px rgba(0,0,0,.9);
+  }
+}
+
+/* ===================== 2. 바탕 ===================== */
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--cream); color:var(--ink);
+  font-family:var(--sans); font-size:17px; line-height:1.65; letter-spacing:-.002em;
+  word-break:keep-all; overflow-wrap:anywhere;
+  -webkit-tap-highlight-color:transparent;
+  padding-bottom:calc(42px + env(safe-area-inset-bottom));
+  background-image:radial-gradient(130% 52% at 50% -12%, var(--gold-soft), transparent 62%);
+  background-repeat:no-repeat;
+}
+button{font:inherit; color:inherit; font-family:inherit}
+a{color:inherit}
+p{margin:0}
+::selection{background:var(--gold-soft)}
+.shell{max-width:780px; margin:0 auto; padding:0 16px; min-width:0}
+
+/* ===================== 3. 머리 ===================== */
+.head{padding:24px 0 6px; position:relative}
+.head-top{display:flex; align-items:center; gap:13px}
+.mascot{
+  width:74px; height:74px; flex:0 0 74px; border-radius:50%; overflow:hidden;
+  border:2px solid var(--gold); background:#0A1A28;
+  box-shadow:0 10px 22px -14px rgba(16,38,58,.9);
+}
+.mascot img{display:block; width:100%; height:100%; object-fit:cover}
+.eyebrow{font-size:12px; letter-spacing:.15em; font-weight:700; color:var(--gold-deep)}
+.eyebrow2{font-size:11.5px; letter-spacing:.05em; font-weight:600; color:var(--ink-3); margin-top:2px}
+h1{
+  font-family:var(--serif); font-weight:600; letter-spacing:-.012em;
+  font-size:clamp(23px,6.3vw,29px); line-height:1.2; margin:5px 0 0;
+}
+h1 .dot{color:var(--gold-deep); font-weight:400; padding:0 2px}
+.sub{font-size:15.5px; color:var(--ink-2); line-height:1.62; margin:9px 0 0; max-width:34em}
+.sub b{color:var(--ink); font-weight:700}
+
+/* ===================== 4. 진행 표시 ===================== */
+.nav{display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin:16px 0 14px; min-width:0}
+.nav button{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  min-height:58px; padding:7px 4px; border-radius:12px; cursor:pointer;
+  border:1px solid var(--line); background:var(--paper); color:var(--ink-2);
+  font-size:12.5px; font-weight:700; letter-spacing:.01em; transition:background .16s, border-color .16s, color .16s;
+}
+.nav button .n{font-family:var(--num); font-size:15px; line-height:1.1; color:var(--ink-3)}
+.nav button .l{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+.nav button.on{background:var(--navy); border-color:var(--navy); color:var(--navy-ink)}
+.nav button.on .n{color:var(--gold-2)}
+.nav button.done{border-color:var(--gold); background:var(--gold-soft); color:var(--gold-deep)}
+.nav button.done .n{color:var(--gold-deep)}
+@media (prefers-color-scheme: dark){
+  .nav button.on{background:var(--gold); border-color:var(--gold); color:#10263A}
+  .nav button.on .n{color:#10263A}
+  .nav button.done{border-color:var(--line-2); background:transparent; color:var(--ink-2)}
+}
+
+/* ===================== 5. 종이 ===================== */
+.sheet{
+  position:relative; background:var(--paper); border:1px solid var(--line);
+  border-radius:14px; box-shadow:var(--shadow); overflow:hidden; min-width:0;
+}
+.bind{
+  height:15px; background:var(--paper-2); border-bottom:1px dashed var(--line-2);
+  background-image:radial-gradient(circle at 50% 50%, var(--line-2) 1.6px, transparent 1.7px);
+  background-size:16px 16px; background-position:center;
+}
+.sbody{padding:19px 17px 21px}
+.slabel{display:flex; align-items:baseline; gap:7px; font-size:12px; letter-spacing:.11em; font-weight:700; color:var(--gold-deep)}
+.slabel b{font-family:var(--num); font-size:16px; font-weight:400; letter-spacing:0}
+.q{font-family:var(--serif); font-size:clamp(20px,5.3vw,24px); line-height:1.38; font-weight:600; letter-spacing:-.012em; margin:9px 0 0}
+.hint{font-size:15px; color:var(--ink-2); line-height:1.62; margin:9px 0 0}
+.hint b{color:var(--ink); font-weight:700}
+
+/* ===================== 6. 입력 ===================== */
+.ruled{
+  margin-top:15px; border:1px solid var(--line); border-radius:11px; background:var(--field);
+  background-image:repeating-linear-gradient(to bottom, transparent 0 33px, var(--line) 33px 34px);
+  background-position:0 7px;
+}
+.ruled textarea{
+  display:block; width:100%; min-height:102px; padding:8px 13px; border:0; background:transparent;
+  resize:vertical; outline:none; color:var(--ink); font-family:var(--sans);
+  font-size:17px; line-height:34px; letter-spacing:-.002em;
+}
+textarea::placeholder,input::placeholder{color:var(--ink-3); opacity:1}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+.chip{
+  min-height:46px; padding:0 15px; border-radius:999px; cursor:pointer;
+  border:1px solid var(--line-2); background:var(--paper); color:var(--ink-2);
+  font-size:15px; font-weight:600; display:inline-flex; align-items:center; gap:6px;
+  transition:background .16s, border-color .16s, color .16s;
+}
+.chip:active{transform:scale(.985)}
+.chip.on{background:var(--navy); border-color:var(--navy); color:var(--navy-ink)}
+@media (prefers-color-scheme:dark){ .chip.on{background:var(--gold); border-color:var(--gold); color:#10263A} }
+
+/* 음성 입력 팁 */
+.voice{
+  display:flex; gap:10px; align-items:flex-start; margin-top:13px; padding:12px 13px;
+  border:1px solid var(--gold); border-radius:11px; background:var(--gold-soft);
+  font-size:14.5px; line-height:1.58; color:var(--ink-2);
+}
+.voice .ico{font-size:17px; line-height:1.3; flex:0 0 auto}
+.voice b{color:var(--gold-deep); font-weight:800}
+.voice .sub2{display:block; margin-top:4px; font-size:13px; color:var(--ink-3); line-height:1.55}
+
+/* 칩 묶음 이름 */
+.chiplab{display:flex; align-items:baseline; gap:6px; margin-top:19px; font-size:12.5px; letter-spacing:.07em; font-weight:800; color:var(--gold-deep)}
+.chiplab span{font-size:12.5px; font-weight:600; letter-spacing:0; color:var(--ink-3)}
+.chhint{font-size:13.5px; color:var(--ink-3); line-height:1.55; margin:6px 0 0}
+
+/* 감정 그룹 (뇌파) */
+.egrid{display:grid; gap:8px; margin-top:10px}
+.eg{
+  display:grid; grid-template-columns:25px minmax(0,1fr); gap:11px; align-items:start;
+  width:100%; text-align:left; cursor:pointer; padding:13px 14px; min-height:62px;
+  border:1px solid var(--line-2); border-radius:12px; background:var(--paper); color:var(--ink);
+  transition:border-color .16s, background .16s;
+}
+.eg > *{min-width:0}
+.eg:active{transform:scale(.995)}
+.eg .box2{
+  width:24px; height:24px; border-radius:7px; border:1.5px solid var(--line-2);
+  display:grid; place-items:center; color:transparent; margin-top:1px;
+  transition:background .16s, border-color .16s, color .16s;
+}
+.eg .en{display:block; font-size:16px; font-weight:700; line-height:1.42}
+.eg .etag{display:inline-block; margin-left:5px; font-size:12.5px; font-weight:800; letter-spacing:.01em; color:var(--gold-deep); vertical-align:1px}
+.eg .ew{display:block; margin-top:3px; font-size:13.5px; color:var(--ink-3); line-height:1.5}
+.eg[aria-pressed="true"]{border-color:var(--gold); background:var(--gold-soft)}
+.eg[aria-pressed="true"] .box2{background:var(--gold); border-color:var(--gold); color:#10263A}
+.eg[aria-pressed="true"] .ew{color:var(--gold-deep)}
+
+/* 뇌파 해설 카드 (2단계 첫 카드) */
+.eeg{
+  margin-top:14px; border:1px solid var(--line); border-radius:13px;
+  background:var(--paper); box-shadow:var(--shadow); padding:16px 15px 15px;
+}
+.eeg.off{border-style:dashed; background:var(--paper-2); box-shadow:none}
+.eeg .lab{
+  display:inline-block; font-size:11.5px; font-weight:800; letter-spacing:.1em;
+  color:var(--navy-ink); background:var(--navy); border-radius:999px; padding:4px 11px 3px;
+}
+@media (prefers-color-scheme:dark){ .eeg .lab{background:var(--gold); color:#10263A} }
+.eeg h3{font-family:var(--serif); font-size:18px; font-weight:600; line-height:1.44; letter-spacing:-.01em; margin:10px 0 0}
+.eeg p{margin:8px 0 0; font-size:15px; color:var(--ink-2); line-height:1.68}
+.eeg p b{color:var(--ink); font-weight:700}
+.eeg + .q{margin-top:19px}
+.eeg .nlp{margin-top:14px; padding-top:12px; border-top:1px dashed var(--line-2)}
+.eeg .nlp .nq{font-size:11.5px; font-weight:800; letter-spacing:.1em; color:var(--gold-deep)}
+.eeg .nlp .q2{font-family:var(--serif); font-size:16.5px; font-weight:600; line-height:1.52; margin:6px 0 0; color:var(--ink)}
+.eeg .nlp .nnote{margin-top:8px; font-size:13px; color:var(--ink-3); line-height:1.55}
+.eeg .eegnote{margin-top:12px; font-size:12px; color:var(--ink-3); line-height:1.5}
+.picklink{
+  display:inline-flex; align-items:center; gap:5px; margin-top:12px; min-height:44px; padding:0;
+  border:0; background:none; color:var(--gold-deep); font-size:14.5px; font-weight:700; cursor:pointer;
+}
+
+.primary{
+  display:flex; width:100%; align-items:center; justify-content:center; gap:8px;
+  min-height:58px; margin-top:19px; border:0; border-radius:13px; cursor:pointer;
+  background:var(--btn-bg); color:var(--btn-ink); font-size:17px; font-weight:700; letter-spacing:-.01em;
+  box-shadow:0 10px 22px -14px rgba(16,38,58,.85); transition:opacity .16s, transform .12s;
+}
+.primary:active{transform:scale(.994)}
+.primary:disabled{opacity:.4; box-shadow:none; cursor:default}
+.primary .arr{font-family:var(--num); font-size:19px; opacity:.85}
+.ghost{
+  display:flex; width:100%; align-items:center; justify-content:center; gap:7px;
+  min-height:52px; margin-top:9px; border:1px solid var(--line-2); border-radius:12px;
+  background:transparent; color:var(--ink-2); font-size:15.5px; font-weight:600; cursor:pointer;
+}
+.back{
+  display:inline-flex; align-items:center; gap:5px; background:none; border:0; padding:10px 6px 10px 0;
+  font-size:14.5px; color:var(--ink-2); cursor:pointer; min-height:44px;
+}
+.back b{font-weight:700; color:var(--ink)}
+
+/* ===================== 7. 2단계 문항 ===================== */
+.qlist{display:grid; gap:10px; margin-top:16px}
+.qcard{
+  display:grid; grid-template-columns:32px minmax(0,1fr); gap:13px; align-items:start;
+  width:100%; text-align:left; cursor:pointer; padding:15px 14px; min-height:66px;
+  border:1px solid var(--line); border-radius:12px; background:var(--field);
+  transition:border-color .16s, background .16s;
+}
+.qcard > *{min-width:0}
+.qcard .box{
+  width:30px; height:30px; border-radius:9px; border:1.5px solid var(--line-2);
+  display:grid; place-items:center; color:transparent; margin-top:1px;
+  transition:background .16s, border-color .16s, color .16s;
+}
+.qcard .qtext{display:block; font-size:16.5px; font-weight:600; line-height:1.5}
+.qcard .qtag{display:block; margin-top:5px; font-size:13px; color:var(--ink-3); letter-spacing:.01em}
+.qcard[aria-pressed="true"]{border-color:var(--gold); background:var(--gold-soft)}
+.qcard[aria-pressed="true"] .box{background:var(--gold); border-color:var(--gold); color:#10263A}
+.qcard[aria-pressed="true"] .qtag{color:var(--gold-deep)}
+
+.insight{
+  margin-top:18px; border:1px solid var(--line); border-left:3px solid var(--gold);
+  border-radius:12px; background:var(--paper-2); padding:16px 15px 15px;
+}
+.insight .cnt{font-size:12.5px; font-weight:700; letter-spacing:.08em; color:var(--gold-deep)}
+.insight h3{font-family:var(--serif); font-size:17.5px; font-weight:600; line-height:1.4; margin:5px 0 0}
+.insight p{margin:9px 0 0; font-size:15.5px; color:var(--ink-2); line-height:1.68}
+.insight p b{color:var(--ink); font-weight:700}
+.reps{display:flex; flex-wrap:wrap; gap:7px; margin-top:13px; padding-top:12px; border-top:1px dashed var(--line-2)}
+.reps .rl{font-size:12.5px; color:var(--ink-3); align-self:center; margin-right:1px}
+.rep{
+  min-height:40px; padding:0 12px; border-radius:999px; cursor:pointer; font-size:13.5px; font-weight:700;
+  border:1px solid var(--line); background:var(--paper); color:var(--ink-2);
+}
+.rep.on{background:var(--gold-soft); border-color:var(--gold); color:var(--gold-deep)}
+
+/* ===================== 8. 3단계 ===================== */
+.s3grid{display:grid; gap:18px; margin-top:14px; min-width:0}
+.field + .field{margin-top:15px}
+.field .fl{display:block; font-size:13px; font-weight:700; letter-spacing:.04em; color:var(--gold-deep); margin-bottom:6px}
+.field .fl span{font-weight:600; color:var(--ink-3); letter-spacing:0}
+.field .fhint{font-size:13.5px; color:var(--ink-3); line-height:1.55; margin:0 0 7px}
+.field textarea,.field input[type="text"]{
+  display:block; width:100%; border:1px solid var(--line); border-radius:11px; background:var(--field);
+  padding:12px 13px; color:var(--ink); font-family:var(--sans); font-size:16.5px; line-height:1.62;
+  outline:none;
+}
+.field textarea{resize:vertical}
+.field input[type="text"]{min-height:52px}
+.field textarea:focus,.field input[type="text"]:focus{border-color:var(--gold)}
+.field.warn textarea,.field.warn input[type="text"]{border-color:var(--gold); background:var(--gold-soft)}
+.arrowdown{display:flex; justify-content:center; color:var(--gold); margin:2px 0 9px; font-size:18px; line-height:1}
+
+/* 실행 루틴 3요소 */
+.routine{margin-top:2px}
+.routine .rrow + .rrow{margin-top:10px}
+.routine .rcell{min-width:0}
+.routine .rcell .rno{font-family:var(--num); font-size:14px; color:var(--gold-deep); margin-right:5px}
+.routine .rcell .rlab{display:block; font-size:13px; font-weight:700; letter-spacing:.03em; color:var(--gold-deep); margin-bottom:5px}
+.routine .rcell .rlab span{color:var(--ink-3); font-weight:600}
+.routine .rcell input[type="text"]{
+  display:block; width:100%; min-height:52px; padding:11px 12px; border:1px solid var(--line);
+  border-radius:10px; background:var(--field); color:var(--ink); font-family:var(--sans);
+  font-size:16.5px; line-height:1.5; outline:none;
+}
+.routine .rcell input[type="text"]:focus{border-color:var(--gold)}
+
+/* 빈칸 가이드 — 추천 루틴 대신 질문으로 */
+.guide{margin-top:13px; border:1px dashed var(--gold); border-radius:11px; background:var(--gold-soft); padding:13px 13px 12px}
+.guide .gl{font-size:12px; font-weight:800; letter-spacing:.08em; color:var(--gold-deep)}
+.guide .gq{display:flex; gap:8px; margin:8px 0 0; font-size:14px; color:var(--ink-2); line-height:1.58}
+.guide .gq .gn{flex:0 0 auto; font-family:var(--num); font-size:15px; color:var(--gold-deep); line-height:1.45}
+.guide .gq em{font-style:normal; color:var(--ink); font-weight:600}
+.guide .ghint{margin:10px 0 0; padding-top:9px; border-top:1px dashed var(--line-2); font-size:13px; color:var(--gold-deep); line-height:1.55}
+.guide .ghint b{font-weight:800}
+
+/* 카드 미리보기 */
+.card{
+  background:var(--paper); border:1px solid var(--line); border-radius:16px; overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.card-top{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  background:var(--navy); color:var(--navy-ink); padding:14px 16px 13px; border-bottom:2px solid var(--gold);
+}
+.card-top .ct{min-width:0}
+.card-top .b{display:block; font-size:11.5px; letter-spacing:.14em; font-weight:700; color:var(--gold-2)}
+.card-top .t{display:block; font-family:var(--serif); font-size:15px; letter-spacing:-.01em; margin-top:3px}
+.cmascot{
+  width:56px; height:56px; flex:0 0 56px; border-radius:50%; overflow:hidden;
+  border:1.5px solid var(--gold-2); background:#0A1A28;
+}
+.cmascot img{display:block; width:100%; height:100%; object-fit:cover}
+.card-body{padding:16px 16px 15px}
+.c-tag{
+  display:inline-block; font-size:11.5px; font-weight:700; letter-spacing:.06em; color:var(--gold-deep);
+  border:1px solid var(--gold); border-radius:999px; padding:2px 10px; margin-bottom:10px;
+}
+.c-scene{
+  font-family:var(--serif); font-size:15px; line-height:1.62; color:var(--ink-2); margin:0 0 15px;
+  padding-left:11px; border-left:2px solid var(--gold);
+}
+.c-sec + .c-sec{margin-top:14px}
+.c-lab{font-size:11.5px; letter-spacing:.12em; font-weight:700; color:var(--gold-deep); margin-bottom:4px}
+.c-old{
+  font-size:15.5px; line-height:1.6; color:var(--ink-3);
+  text-decoration:line-through; text-decoration-color:var(--gold); text-decoration-thickness:1.5px;
+}
+.c-mid{display:flex; align-items:center; gap:8px; color:var(--gold); margin:11px 0 0}
+.c-mid span{flex:1; height:1px; background:var(--line)}
+.c-new{font-size:17px; font-weight:700; line-height:1.58; color:var(--ink)}
+.c-new .hl{
+  /* 줄마다 형광펜이 그어지도록 인라인 박스 배경을 쓴다 */
+  background-image:linear-gradient(to top, var(--gold-marker) 0 .52em, transparent .52em);
+  background-repeat:no-repeat; background-position:0 88%; background-size:100% .52em;
+}
+.c-act{font-size:16px; font-weight:700; line-height:1.6; color:var(--ink)}
+.c-act .when{color:var(--gold-deep); font-weight:800}
+.c-act .how{color:var(--ink-2); font-weight:600}
+.c-act .what{color:var(--ink); font-weight:800}
+.c-act .ar{color:var(--gold); font-weight:600; padding:0 1px}
+.c-foot{
+  display:flex; justify-content:space-between; gap:6px 10px; flex-wrap:wrap; margin-top:16px; padding-top:10px;
+  border-top:1px solid var(--line); font-size:11.5px; color:var(--ink-3); letter-spacing:.04em;
+}
+.c-foot span:last-child{white-space:nowrap; margin-left:auto}
+.is-empty{color:var(--ink-3); font-weight:400}
+.is-empty .hl{background:none}
+.is-empty .when,.is-empty .what{color:var(--ink-3); font-weight:400}
+
+.stat{font-size:14.5px; color:var(--ink-2); line-height:1.55; margin-top:11px; min-height:1.3em}
+.stat.err{color:var(--gold-deep); font-weight:600}
+
+.confirm{
+  margin-top:12px; border:1px solid var(--line-2); border-radius:12px;
+  background:var(--paper-2); padding:14px; text-align:left;
+}
+.confirm p{font-size:14.5px; color:var(--ink-2); line-height:1.6}
+.confirm .row{display:flex; gap:8px; margin-top:11px}
+.confirm .row button{
+  flex:1; min-height:46px; border-radius:10px; cursor:pointer; font-size:15px; font-weight:700;
+}
+.confirm .yes{border:1px solid var(--gold); background:var(--gold-soft); color:var(--gold-deep)}
+.confirm .no{border:1px solid var(--line-2); background:transparent; color:var(--ink-2)}
+.confirm.warnlive{border-color:var(--gold)}
+
+.promptline{
+  display:flex; align-items:center; justify-content:center; gap:8px; margin-top:12px;
+  min-height:54px; padding:0 16px; border-radius:12px; text-decoration:none;
+  border:1px dashed var(--gold); background:var(--gold-soft); color:var(--gold-deep);
+  font-size:15.5px; font-weight:700; line-height:1.4; text-align:center;
+}
+.promptline .arr{font-family:var(--num); font-size:17px}
+
+/* 공유 · 출구 */
+.copy{
+  display:flex; width:100%; align-items:center; justify-content:center; gap:8px;
+  min-height:54px; margin-top:9px; border-radius:12px; cursor:pointer;
+  border:1px solid var(--gold); background:var(--gold-soft); color:var(--gold-deep);
+  font-size:16px; font-weight:700; letter-spacing:-.01em;
+}
+.copy:active{transform:scale(.994)}
+.copy .ico{font-size:16px}
+.share{margin-top:9px}
+.share summary{
+  min-height:44px; display:flex; align-items:center; gap:6px; cursor:pointer;
+  font-size:13.5px; color:var(--ink-3); list-style:none; padding:0 2px;
+}
+.share summary::-webkit-details-marker{display:none}
+.share summary::before{content:'▸'; color:var(--gold); font-size:12px}
+.share[open] summary::before{content:'▾'}
+.sharebox{
+  display:block; width:100%; min-height:150px; margin-top:6px; padding:12px 13px;
+  border:1px solid var(--line); border-radius:11px; background:var(--paper-2);
+  font-family:var(--sans); font-size:15px; line-height:1.7; color:var(--ink-2);
+  overflow:hidden;
+  resize:vertical; outline:none; -webkit-user-select:text; user-select:text;
+}
+.sharebox:focus{border-color:var(--gold)}
+.sharehint{margin:7px 0 0; font-size:12.5px; color:var(--ink-3); line-height:1.5}
+.openchat{
+  display:flex; width:100%; align-items:center; justify-content:space-between; gap:10px;
+  min-height:56px; margin-top:12px; padding:0 15px; border-radius:12px; text-decoration:none;
+  border:1px solid #F2D900; background:#FEE500; color:#3B2B12; font-size:15.5px; font-weight:800;
+}
+.openchat small{display:block; font-size:12px; font-weight:600; color:rgba(59,43,18,.66); margin-top:1px; letter-spacing:.01em}
+.openchat .ar{font-family:var(--num); font-size:18px; color:#3B2B12; flex:0 0 auto}
+
+/* 토스트 */
+.toast{
+  position:fixed; left:50%; bottom:calc(26px + env(safe-area-inset-bottom)); z-index:60;
+  max-width:min(88vw,430px); padding:13px 18px; border-radius:14px; text-align:center;
+  background:var(--navy); color:var(--navy-ink); font-size:14.5px; font-weight:700; line-height:1.45;
+  box-shadow:0 14px 30px -14px rgba(0,0,0,.75);
+  opacity:0; pointer-events:none; transform:translate(-50%,14px);
+  transition:opacity .2s ease, transform .2s ease;
+}
+.toast.show{opacity:1; transform:translate(-50%,0)}
+.toast.warn{background:var(--gold-deep); color:#FFFDF8}
+
+/* ===================== 9. 꼬리 ===================== */
+.foot{margin-top:28px; border-top:1px solid var(--line); padding-top:16px}
+.foot .fbrand{font-size:12.5px; letter-spacing:.12em; font-weight:700; color:var(--gold-deep)}
+.foot p{margin:7px 0 0; font-size:13.5px; color:var(--ink-3); line-height:1.62}
+.foot p.note{margin-top:12px}
+
+/* ===================== 10. 넓은 화면 ===================== */
+@media (min-width:860px){
+  .s3grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px; align-items:start}
+  .col-card{position:sticky; top:16px}
+  .sbody{padding:24px 22px 26px}
+  .nav button{flex-direction:row; gap:9px; min-height:50px; font-size:13.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important; animation:none !important}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="head">
+    <div class="head-top">
+      <span class="mascot"><img src="mascot.png" alt="학사모를 쓴 필통 캐릭터"></span>
+      <div>
+        <div class="eyebrow">필통의 뇌과학 경영</div>
+        <div class="eyebrow2">브레인 가드너 필통(FeelTong)</div>
+      </div>
+    </div>
+    <h1>스키마<span class="dot">·</span>가설 전환 노트</h1>
+    <p class="sub">답답한 장면 하나를 적고, 그 밑에서 돌던 <b>오래된 가설</b>을 찾아 <b>새 가설 한 장</b>으로 바꿉니다. 10분이면 충분합니다.</p>
+  </header>
+
+  <nav class="nav" aria-label="진행 단계">
+    <button type="button" data-act="nav" data-s="1"><span class="n">1</span><span class="l">대나무숲</span></button>
+    <button type="button" data-act="nav" data-s="2"><span class="n">2</span><span class="l">뇌과학 통찰</span></button>
+    <button type="button" data-act="nav" data-s="3"><span class="n">3</span><span class="l">1장 카드</span></button>
+  </nav>
+
+  <!-- ============ 1단계 ============ -->
+  <section id="step1">
+    <div class="sheet">
+      <div class="bind" aria-hidden="true"></div>
+      <div class="sbody">
+        <div class="slabel"><b>01</b><span>대나무숲 · 1분 비우기</span></div>
+        <h2 class="q">지금 가장 답답하거나,<br>결정을 미루게 되는 장면은?</h2>
+        <p class="hint">한 줄이면 충분합니다. 예: <b>강의 제안을 받았는데 답을 미루고 있다.</b></p>
+
+        <div class="voice">
+          <span class="ico" aria-hidden="true">🎤</span>
+          <span>말로 편하게 쏟아내려면 키보드 <b>왼쪽 아래(또는 상단 툴바) 마이크(🎤) 버튼</b>을 눌러 말씀해 주세요.<span class="sub2">키보드에 마이크가 없다면, 폰 메모에 먼저 말해 두고 옮겨 적어도 좋아요.</span></span>
+        </div>
+
+        <div class="ruled">
+          <textarea id="scene" rows="3" maxlength="300" placeholder="여기에 적어 주세요" aria-label="지금 답답한 장면"></textarea>
+        </div>
+
+        <div class="chiplab">상황 <span>— 가까운 것 하나</span></div>
+        <div class="chips" id="tagChips" aria-label="상황 고르기">
+          <button class="chip" type="button" data-act="tag" data-v="일·사업 결정">일·사업 결정</button>
+          <button class="chip" type="button" data-act="tag" data-v="거절·관계">거절·관계</button>
+          <button class="chip" type="button" data-act="tag" data-v="완벽주의·미루기">완벽주의·미루기</button>
+          <button class="chip" type="button" data-act="tag" data-v="방향 막막함">방향 막막함</button>
+        </div>
+
+        <div class="chiplab">지금 마음의 결 <span>— 뇌파로 보면 하나</span></div>
+        <p class="chhint">가장 가까운 결을 하나 골라 주세요. 2단계에서 그 결에 맞는 뇌파 해설과 질문을 먼저 드립니다.</p>
+        <div class="egrid" id="groupList" aria-label="감정 그룹 고르기"></div>
+
+        <button class="primary" type="button" id="toStep2" data-act="next" data-to="2">
+          오래된 가설 찾으러 가기 <span class="arr">→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2단계 ============ -->
+  <section id="step2" hidden>
+    <div class="sheet">
+      <div class="bind" aria-hidden="true"></div>
+      <div class="sbody">
+        <div class="slabel"><b>02</b><span>뇌과학 통찰</span></div>
+        <div class="eeg" id="eegCard" aria-live="polite"></div>
+
+        <h2 class="q">이어서, 요즘 나를 움직이는 건<br>어느 쪽인가요?</h2>
+        <p class="hint">‘자주 그렇다’ 싶은 것만 눌러 주세요. 의학 검사가 아니라, 오늘 켜진 가설을 함께 짚어 보는 자리입니다.</p>
+
+        <div class="qlist" id="qlist"></div>
+        <div class="insight" id="insight" aria-live="polite"></div>
+
+        <button class="primary" type="button" data-act="next" data-to="3">
+          내 가설로 카드 만들기 <span class="arr">→</span>
+        </button>
+        <button class="back" type="button" data-act="nav" data-s="1">← 1단계로</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3단계 ============ -->
+  <section id="step3" hidden>
+    <div class="sheet">
+      <div class="bind" aria-hidden="true"></div>
+      <div class="sbody">
+        <div class="slabel"><b>03</b><span>1장 가설 전환 카드</span></div>
+        <h2 class="q">오래된 가설을 지우고,<br>새 가설 한 줄을 남깁니다.</h2>
+
+        <div class="s3grid">
+          <div class="col-edit">
+            <div class="field" id="fOld">
+              <label class="fl" for="oldRule">오래된 가설 <span>— 지금 나를 지키는 규칙</span></label>
+              <p class="fhint">회색으로 그어 두면 마음이 조금 가벼워집니다.</p>
+              <textarea id="oldRule" rows="3" maxlength="220" placeholder="예: 거절하면 관계가 끊긴다. 그래서 부탁은 일단 떠안고 본다."></textarea>
+            </div>
+
+            <div class="arrowdown" aria-hidden="true">↓</div>
+
+            <div class="field" id="fNew">
+              <label class="fl" for="newRule">새 가설 <span>— 수정할 규칙</span></label>
+              <p class="fhint">한 문장으로, 오늘의 나에게 실제로 해 볼 수 있는 말로 적어 주세요.</p>
+              <textarea id="newRule" rows="3" maxlength="220" placeholder="예: 거절은 관계를 끊는 일이 아니다. 나는 “지금은 어렵다”를 한 문장으로 말한다."></textarea>
+            </div>
+
+            <div class="field" id="fAct">
+              <label class="fl">나의 1가지 실행 루틴 <span>— 언제 → 어떻게 → 무엇을</span></label>
+              <p class="fhint">한 번 하고 끝내는 할 일이 아니라, 같은 자리에서 되풀이되는 한 가지입니다. 세 칸이면 충분해요.</p>
+
+              <div class="guide" id="routineGuide"></div>
+
+              <div class="routine">
+                <div class="rrow">
+                  <div class="rcell">
+                    <label class="rlab" for="rWhen"><span class="rno">①</span>언제 <span>— 트리거, 이 장면이 오면</span></label>
+                    <input type="text" id="rWhen" maxlength="80" placeholder="① 언제: 어떤 순간이 올 때마다" aria-label="실행 루틴 언제">
+                  </div>
+                </div>
+                <div class="rrow">
+                  <div class="rcell">
+                    <label class="rlab" for="rHow"><span class="rno">②</span>어떻게 <span>— 작은 방법, 이만큼만</span></label>
+                    <input type="text" id="rHow" maxlength="80" placeholder="② 어떻게: 몇 분만 / 어떤 작은 방식으로" aria-label="실행 루틴 어떻게">
+                  </div>
+                </div>
+                <div class="rrow">
+                  <div class="rcell">
+                    <label class="rlab" for="rWhat"><span class="rno">③</span>무엇을 <span>— 행동, 딱 이것 하나</span></label>
+                    <input type="text" id="rWhat" maxlength="80" placeholder="③ 무엇을: 딱 이것 하나만 하기" aria-label="실행 루틴 무엇을">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button class="primary" type="button" data-act="png">
+              카드 이미지로 저장 (PNG) <span class="arr">↓</span>
+            </button>
+            <p class="stat" id="stat"></p>
+
+            <button class="copy" type="button" data-act="copy">
+              <span class="ico" aria-hidden="true">📋</span> 인스타·스레드 문구 복사
+            </button>
+            <details class="share" id="shareBox">
+              <summary>공유 문구 미리 보기 — 복사가 안 되면 길게 눌러 복사</summary>
+              <textarea class="sharebox" id="shareText" rows="8" readonly aria-label="인스타·스레드 공유 문구"></textarea>
+              <p class="sharehint">문구를 길게 누르면 ‘전체 선택 → 복사’가 나옵니다. 복사한 뒤 인스타·스레드에 붙여넣으세요.</p>
+            </details>
+
+            <a class="openchat" href="https://open.kakao.com/o/gkDKzb1i">
+              <span>필통의 뇌과학 경영 오픈채팅방<small>질문·자료 나눔이 오가는 곳</small></span>
+              <span class="ar">→</span>
+            </a>
+
+            <button class="ghost" type="button" data-act="reset">처음부터 다시 쓰기</button>
+            <div id="confirmBox" class="confirm" hidden>
+              <p>적어 둔 장면·문항·카드를 모두 지우고 1단계로 돌아갑니다. 지운 내용은 되돌릴 수 없어요.</p>
+              <div class="row">
+                <button class="yes" type="button" data-act="reset-yes">지우고 시작</button>
+                <button class="no" type="button" data-act="reset-no">그대로 두기</button>
+              </div>
+            </div>
+            <button class="back" type="button" data-act="nav" data-s="2">← 2단계로</button>
+          </div>
+
+          <div class="col-card">
+            <article class="card" aria-label="1장 가설 전환 카드 미리보기">
+              <div class="card-top">
+                <div class="ct">
+                  <span class="b">필통의 뇌과학 경영</span>
+                  <span class="t">1장 가설 전환 카드</span>
+                </div>
+                <span class="cmascot"><img src="mascot.png" alt=""></span>
+              </div>
+              <div class="card-body">
+                <span class="c-tag" id="cTag" hidden></span>
+                <p class="c-scene" id="cScene"></p>
+
+                <div class="c-sec">
+                  <div class="c-lab">오래된 가설</div>
+                  <p class="c-old" id="cOld"></p>
+                </div>
+
+                <div class="c-mid" aria-hidden="true"><span></span>↓<span></span></div>
+
+                <div class="c-sec">
+                  <div class="c-lab">새 가설</div>
+                  <p class="c-new" id="cNew"><span class="hl"></span></p>
+                </div>
+
+                <div class="c-sec">
+                  <div class="c-lab">나의 1가지 실행 루틴</div>
+                  <p class="c-act" id="cAct"></p>
+                </div>
+
+                <div class="c-foot">
+                  <span>브레인 가드너 필통(FeelTong)</span>
+                  <span id="cDate"></span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="fbrand">필통의 뇌과학 경영 · 브레인 가드너 필통(FeelTong)</div>
+    <p>제프리 영(Jeffrey Young)의 초기 부적응 도식 개념을 일상어로 옮긴 자기관찰·교육용 도구입니다. 공식 검사지(YSQ)나 임상·의료 진단이 아닙니다.</p>
+    <p>감정 그룹은 뇌파 주파수 대역별 감정 분류 연구를 참고해 묶은 틀이며, 실제 뇌파를 측정하는 것이 아닙니다.</p>
+    <p class="note">적은 내용은 이 기기 안(앱 저장 공간)에만 남고, 밖으로 보내지 않습니다. 공유 문구를 복사해 직접 올릴 때만 밖으로 나갑니다.</p>
+  </footer>
+</div>
+
+<a id="pngLink" download="필통_가설전환카드.png" hidden></a>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================ 1. 자료 ============================ */
+  var KEY = {
+    scene: 'sr_scene', tag: 'sr_tag', group: 'sr_emotion_group',
+    old: 'sr_old_rule', neu: 'sr_new_rule',
+    when: 'sr_routine_when', how: 'sr_routine_how', what: 'sr_routine_what'
+  };
+  function qkey(i) { return 'sr_q' + i; }
+
+  var QS = [
+    {
+      id: 'q1', name: '자기희생·복종',
+      t: '거절하면 관계가 깨질 것 같아 떠안는다',
+      old: '거절하면 관계가 끊긴다. 그래서 부탁은 일단 떠안고 본다.',
+      neu: '거절은 관계를 끊는 일이 아니라, 오래 가려고 선을 긋는 일이다. 나는 “지금은 어렵다”를 한 문장으로 말한다.',
+      sel: '거절이 두려우면 “안 한다”는 선택지가 후보에서 아예 지워집니다.'
+    },
+    {
+      id: 'q2', name: '엄격한 기준',
+      t: '실수 하나에 전체가 무너질까 봐 완벽을 고집한다',
+      old: '조금이라도 모자라면 실패다. 그래서 끝을 정하지 못하고 계속 고친다.',
+      neu: '80%에서 한 번 내보내고 반응으로 고친다. 완성은 내보낸 뒤에 온다.',
+      sel: '완벽 기준이 있으면 어떤 안도 부족해 보여 결정이 끝나지 않습니다.'
+    },
+    {
+      id: 'q3', name: '불신·실패',
+      t: '혼자 해내지 못하면 무능해 보일까 봐 위임하지 못한다',
+      old: '맡기면 어긋난다. 결국 내가 다시 해야 한다. 그래서 혼자 한다.',
+      neu: '맡기는 건 무능이 아니라 설계다. 조건을 주고 넘기면, 결과가 조금 달라도 괜찮다.',
+      sel: '혼자 해야 한다는 전제가 남의 손을 빌리는 선택을 막습니다.'
+    },
+    {
+      id: 'q4', name: '유기·불안',
+      t: '상대 반응이 조금만 식어도 버려질 것 같은 불안이 올라온다',
+      old: '반응이 식으면 나는 버려진다. 그래서 상대 기색을 먼저 확인한다.',
+      neu: '잠깐의 조용함은 대개 나와 무관하다. 나는 확인하기 전에 하루를 기다려 본다.',
+      sel: '상대 기색을 먼저 살피느라 내 결정을 상대 반응에 맡깁니다.'
+    },
+    {
+      id: 'q5', name: '자기희생·승인 추구',
+      t: '내 감정보다 팀과 상대 기분을 먼저 살피느라 내 기준을 놓친다',
+      old: '좋은 사람으로 보여야 안전하다. 그래서 내 기준보다 상대 기분을 먼저 맞춘다.',
+      neu: '내 기준을 말해도 관계는 유지된다. 나는 동의를 구하기 전에 내 판단을 먼저 적는다.',
+      sel: '좋은 사람으로 보이려는 마음이 내 기준 대신 상대의 기대를 고릅니다.'
+    },
+    {
+      id: 'q6', name: '부정성·취약성',
+      t: '잘 풀려도 ‘곧 문제가 터질 것’ 같은 긴장이 가시지 않는다',
+      old: '잘 풀릴수록 곧 무너질 것이다. 그래서 좋은 순간에도 긴장을 놓지 않는다.',
+      neu: '지금 잘되는 것은 그대로 두어도 된다. 걱정은 문제가 생겼을 때 다룬다.',
+      sel: '잘될 경우를 잘 믿지 않아서, 좋은 선택지도 위험부터 계산합니다.'
+    }
+  ];
+
+  /* 뇌파 기반 감정 그룹 — 뇌파 주파수 대역별 감정 분류를 일상어로 옮긴 틀 */
+  var GROUPS = [
+    {
+      id: 'hot', name: '과열·긴장', wave: '베타파↑', emo: '불안 · 초조 · 짜증 · 두려움',
+      h: '몸이 먼저 굳으면, 판단은 뒤로 밀립니다.',
+      read: '편도체와 전두엽에 긴장이 걸려 베타파가 올라간 상태입니다. 생각이 많아서가 아니라 몸이 먼저 굳어 있어서, 조언을 더 듣기보다 <b>숨을 두 번 고르는 것이 먼저</b>입니다.',
+      q: '지금 이 불안 뒤에 숨어 있는 ‘내 안의 기준’은 무엇인가요?',
+      g: ['숨이 먼저 올라오는 순간 — 하루 중 어느 자리에서 시작되나요?',
+          '그 순간에 몇 번 숨을 고르고, 몇 분만 멈출까요?',
+          '그 자리에서 딱 하나만 바꿈면 무엇인가요? (예: 바로 대답하지 않기)']
+    },
+    {
+      id: 'drain', name: '방전·지침', wave: '세타·델타파↑', emo: '무기렴 · 허무함 · 피로 · 위축',
+      h: '의지가 아니라 에너지가 바닥입니다.',
+      read: '세타파·델타파가 올라오고 베타파가 내려간 상태입니다. 의지가 약한 게 아니라 <b>에너지가 바닥이라 판단을 만드는 힘 자체가 줄어</b> 있습니다. 오늘은 결로보다 회복이 먼저입니다.',
+      q: '지금 느끼는 이 감정은, 내가 어떤 욕구를 채우지 못하고 있다는 신호일까요?',
+      g: ['몸이 무거워지는 순간 — 하루 중 어느 대목인가요?',
+          '몇 분만, 무엇으로 몸을 먼저 깨울까요? (예: 물 한 잔, 5분 걷기)',
+          '오늘 꼭 해야 하는 것 하나만 남긴다면 무엇인가요?']
+    },
+    {
+      id: 'overload', name: '생각 과부하', wave: '복합', emo: '혼란 · 후회 · 죄책감 · 자신감 부족',
+      h: '선택지가 많아서가 아니라, 기준이 겹쳐서 멈춥니다.',
+      read: '베타파와 세타파가 뒤섞여 전두엽이 과열된 상태입니다. 고를 것이 많아서가 아니라 <b>서로 다른 기준이 동시에 켜져서</b> 결정이 끝나지 않습니다.',
+      q: '이 감정이 처음 시작된 순간은 언제였나요?',
+      g: ['생각이 겹치기 시작하는 순간 — 주로 어디서, 무엇을 하다가인가요?',
+          '몇 분 동안, 무엇부터 지우고 생각할까요? (예: 후보 세 개만 남기기)',
+          '지금 결정할 것 하나만 고른다면 무엇인가요?']
+    },
+    {
+      id: 'social', name: '시선·눈치', wave: '사회적', emo: '인정 욕구 · 부끄러움 · 원망',
+      h: '배려가 아니라, 안전을 확인하는 계산입니다.',
+      read: '거울뉴런과 사회적 뇌 영역이 켜져, 내 판단보다 <b>상대의 얼굴과 기색을 먼저 읽는</b> 상태입니다. 배려라기보다 안전을 확인하는 계산이 먼저 돕니다.',
+      q: '지금 이 감정을 느끼는 나는, 어떤 가치를 지키려고 하고 있을까요?',
+      g: ['누군가의 얼굴이 먼저 떠오르는 순간 — 그 자리는 어디인가요?',
+          '몇 마디로, 어떤 말을 먼저 꺼낼까요? (예: “저는 이렇게 봅니다”)',
+          '눈치를 빼고 딱 하나만 한다면 무엇인가요?']
+    }
+  ];
+
+  /* 감정 그룹을 고르지 않았을 때의 기본 해설 */
+  var NOGROUP = {
+    name: '아직 고르지 않음',
+    read: '위 1단계에서 <b>과열·긴장 / 방전·지침 / 생각 과부하 / 시선·눈치</b> 중 하나를 고르면, 그 결에 맞는 해설과 질문이 이 자리에 먼저 옵니다. 지금은 어느 결에도 치우치지 않는 질문 하나만 드릴게요.',
+    q: '이 감정은 나에게 무엇을 알려주려는 걸까요?',
+    g: ['그 순간이 언제 오는지 — 어떤 신호가 오면 시작되나요?',
+        '몇 분 동안, 어떤 작은 방식으로 해 볼까요?',
+        '딱 이것 하나만 한다면 무엇인가요?']
+  };
+
+  /* 상황 칩에 맞춘 마지막 한 줄 힌트 */
+  var TAG_HINT = {
+    '일·사업 결정': '정할 것 하나와 오늘 접을 것 하나만 남겨 보세요.',
+    '거절·관계': '“지금은 어렵다”를 어떻게 한 문장으로 말할지 적어 보세요.',
+    '완벽주의·미루기': '완벽하지 않아도 오늘 내보낼 수 있는 ‘한 조각’을 적어 보세요.',
+    '방향 막막함': '다음 한 걸음 하나만 적어 보세요.'
+  };
+
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' +
+    '<path d="M5 12.6 10 17.4 19 6.8" fill="none" stroke="currentColor" stroke-width="2.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* 카드 PNG에도 같은 마스코트를 그리려고 미리 불러 둔다 */
+  var MASCOT = new Image();
+  MASCOT.src = 'mascot.png';
+
+  /* ============================ 2. 상태 ============================ */
+  var S = { step: 1, scene: '', tag: '', group: '', q: {}, old: '', neu: '', when: '', how: '', what: '', rep: '' };
+  var AUTO = { old: '', neu: '', when: '', how: '', what: '' };
+  var FILLED = { old: false, neu: false, when: false, how: false, what: false };
+  var FIELD_EL = { old: 'oldRule', neu: 'newRule', when: 'rWhen', how: 'rHow', what: 'rWhat' };
+  var FIELD_KEY = {
+    old: KEY.old, neu: KEY.neu, when: KEY.when, how: KEY.how, what: KEY.what
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+
+  function load() {
+    S.scene = lsGet(KEY.scene) || '';
+    S.tag = lsGet(KEY.tag) || '';
+    S.group = lsGet(KEY.group) || '';
+    if (!groupOf()) S.group = '';
+    for (var i = 1; i <= QS.length; i++) S.q['q' + i] = lsGet(qkey(i)) === '1';
+    S.old = lsGet(KEY.old) || '';
+    S.neu = lsGet(KEY.neu) || '';
+    S.when = lsGet(KEY.when) || '';
+    S.how = lsGet(KEY.how) || '';
+    S.what = lsGet(KEY.what) || '';
+    S.rep = ssGet('sr_rep') || '';
+    var s = parseInt(ssGet('sr_step') || '1', 10);
+    S.step = (s === 2 || s === 3) ? s : 1;
+    /* 저장된 값은 '이미 채운 것'으로 본다 — 빈 칸을 지운 사람을 다시 채우지 않도록 */
+    FILLED.old = !!S.old; FILLED.neu = !!S.neu;
+    FILLED.when = !!S.when; FILLED.how = !!S.how; FILLED.what = !!S.what;
+  }
+
+  /* ============================ 3. 계산 ============================ */
+  function checkedList() {
+    var out = [];
+    for (var i = 0; i < QS.length; i++) if (S.q[QS[i].id]) out.push(QS[i]);
+    return out;
+  }
+  function repOf() {
+    var c = checkedList();
+    if (!c.length) return null;
+    for (var i = 0; i < c.length; i++) if (c[i].id === S.rep) return c[i];
+    return c[0];
+  }
+  function groupOf() {
+    for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].id === S.group) return GROUPS[i];
+    return null;
+  }
+
+  function insightText() {
+    var c = checkedList(), n = c.length, r = repOf(), o = {};
+    o.count = n + ' / 6 켜짐';
+    if (n === 0) {
+      o.title = '아직 크게 켜진 가설이 없습니다';
+      o.body = '그날그날 다르다면 그게 정상입니다. 6개 중 <b>“요즘 자주 그러네”</b> 싶은 것이 하나라도 있으면 눌러 보세요. ' +
+        '없으면 그대로 3단계로 가서, 장면에 맞는 가설을 직접 적어도 카드는 만들어집니다.';
+      o.reps = [];
+      return o;
+    }
+    if (n === 1) {
+      o.title = '하나만 켜졌습니다 — 지금의 중심은 「' + r.name + '」';
+      o.body = r.sel + ' 여섯 개가 다 켜진 게 아니라 <b>하나</b>라는 건, 바꿀 지점도 하나로 좁혀졌다는 뜻입니다.';
+      o.reps = [r];
+      return o;
+    }
+    if (n <= 3) {
+      o.title = n + '개가 맞물려 돌고 있습니다 — 중심은 「' + r.name + '」';
+      o.body = r.sel + ' 나머지는 이 하나에 딸려 켜진 것일 수 있습니다. 그래서 카드에서는 <b>중심 하나만</b> 새 가설로 바꿉니다.';
+      o.reps = c;
+      return o;
+    }
+    o.title = n + '개가 거의 다 켜져 있습니다 — 오늘은 하나만';
+    o.body = '이렇게 넓게 켜질 때는 판단이 흐려지고 결정이 더 미뤄집니다. 심리 병목이 넓어지면 선택 병목도 같이 커집니다. ' +
+      '다 고치려 들지 말고, 오늘 가장 무거운 <b>「' + r.name + '」</b> 하나만 내려놓으세요.';
+    o.reps = c;
+    return o;
+  }
+
+  /* ============================ 4. 그리기 ============================ */
+  function paintNav() {
+    var btns = document.querySelectorAll('.nav [data-act="nav"]');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i], s = parseInt(b.getAttribute('data-s'), 10);
+      b.className = (s === S.step) ? 'on' : (s < S.step ? 'done' : '');
+      if (s === S.step) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+    }
+  }
+
+  function buildQuestions() {
+    var h = '';
+    for (var i = 0; i < QS.length; i++) {
+      var q = QS[i];
+      h += '<button class="qcard" type="button" data-act="q" data-q="' + q.id + '" aria-pressed="' +
+        (S.q[q.id] ? 'true' : 'false') + '">' +
+        '<span class="box">' + CHECK_SVG + '</span>' +
+        '<span class="qbody"><span class="qtext">' + esc(q.t) + '</span>' +
+        '<span class="qtag">' + esc(q.name) + '</span></span></button>';
+    }
+    $('qlist').innerHTML = h;
+  }
+
+  function paintQuestions() {
+    for (var i = 0; i < QS.length; i++) {
+      var b = $('qlist').querySelector('[data-q="' + QS[i].id + '"]');
+      if (b) b.setAttribute('aria-pressed', S.q[QS[i].id] ? 'true' : 'false');
+    }
+  }
+
+  function paintTags() {
+    var chips = $('tagChips').querySelectorAll('.chip');
+    for (var i = 0; i < chips.length; i++) {
+      var v = chips[i].getAttribute('data-v');
+      chips[i].className = (S.tag === v) ? 'chip on' : 'chip';
+      chips[i].setAttribute('aria-pressed', S.tag === v ? 'true' : 'false');
+    }
+  }
+
+  function paintInsight() {
+    var o = insightText(), h = '<div class="cnt">' + esc(o.count) + '</div>' +
+      '<h3>' + esc(o.title) + '</h3>' +
+      '<p>' + o.body + '</p>';
+
+    if (o.reps.length > 1) {
+      h += '<div class="reps"><span class="rl">중심 고르기</span>';
+      var rep = repOf();
+      for (var i = 0; i < o.reps.length; i++) {
+        var q = o.reps[i];
+        h += '<button class="rep' + (rep && rep.id === q.id ? ' on' : '') + '" type="button" data-act="rep" data-v="' +
+          q.id + '">' + esc(q.name) + '</button>';
+      }
+      h += '</div>';
+    }
+    $('insight').innerHTML = h;
+  }
+
+  function buildGroups() {
+    var h = '';
+    for (var i = 0; i < GROUPS.length; i++) {
+      var gr = GROUPS[i];
+      h += '<button class="eg" type="button" data-act="grp" data-v="' + gr.id + '" aria-pressed="false">' +
+        '<span class="box2">' + CHECK_SVG + '</span>' +
+        '<span class="ebody"><span class="en">' + esc(gr.name) +
+        '<span class="etag">(' + esc(gr.wave) + ')</span></span>' +
+        '<span class="ew">' + esc(gr.emo) + '</span></span></button>';
+    }
+    $('groupList').innerHTML = h;
+  }
+
+  function paintGroups() {
+    var list = $('groupList').querySelectorAll('.eg');
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i].getAttribute('data-v');
+      list[i].setAttribute('aria-pressed', S.group === v ? 'true' : 'false');
+    }
+  }
+
+  function renderEEG() {
+    var g = groupOf(), el = $('eegCard'), h;
+    if (!g) {
+      h = '<span class="lab">뇌파 해설</span>' +
+        '<h3>1단계에서 마음의 결을 고르면,<br>여기에 그 결의 해설이 먼저 옵니다</h3>' +
+        '<p>' + NOGROUP.read + '</p>' +
+        '<div class="nlp"><div class="nq">NLP 탐색 질문</div>' +
+        '<p class="q2">“' + esc(NOGROUP.q) + '”</p></div>' +
+        '<button class="picklink" type="button" data-act="nav" data-s="1">← 1단계에서 마음의 결 고르기</button>' +
+        '<p class="eegnote">실제 뇌파를 재는 것이 아니라, 고른 감정에 흔히 함께 나타나는 패턴을 설명하는 참고 틀입니다.</p>';
+      el.className = 'eeg off';
+      el.innerHTML = h;
+      return;
+    }
+    h = '<span class="lab">지금 뇌파 상태 · ' + esc(g.name) + ' (' + esc(g.wave) + ')</span>' +
+      '<h3>' + esc(g.h) + '</h3>' +
+      '<p>' + g.read + '</p>' +
+      '<div class="nlp"><div class="nq">NLP 탐색 질문</div>' +
+      '<p class="q2">“' + esc(g.q) + '”</p>' +
+      '<p class="nnote">이 질문의 답을 3단계 ‘오래된 가설’에 옮겨 적으면, 오늘 꺼진 가설이 그 자리에서 바뀝니다.</p></div>' +
+      '<p class="eegnote">실제 뇌파를 재는 것이 아니라, 고른 감정에 흔히 함께 나타나는 패턴을 설명하는 참고 틀입니다.</p>';
+    el.className = 'eeg';
+    el.innerHTML = h;
+  }
+
+  function renderGuide() {
+    var g = groupOf() || NOGROUP, el = $('routineGuide');
+    var h = '<div class="gl">빈칸 가이드 — 내 장면에 맞춰 직접 적어 보세요</div>';
+    var ar = ['①', '②', '③'];
+    for (var i = 0; i < 3; i++) {
+      h += '<p class="gq"><span class="gn">' + ar[i] + '</span><span>' + esc(g.g[i]) + '</span></p>';
+    }
+    var hint = TAG_HINT[S.tag];
+    if (hint) h += '<p class="ghint"><b>이 장면에는</b> · ' + esc(hint) + '</p>';
+    el.innerHTML = h;
+  }
+
+  function routineHtml() {
+    var w = S.when.trim(), h = S.how.trim(), wh = S.what.trim();
+    var parts = [];
+    if (w) parts.push('<span class="when">' + esc(w) + '</span>');
+    if (h) parts.push('<span class="how">' + esc(h) + '</span>');
+    if (wh) parts.push('<span class="what">' + esc(wh) + '</span>');
+    if (!parts.length) return '언제 → 어떻게 → 무엇을, 세 칸이 여기에 옵니다';
+    return parts.join(' <span class="ar">→</span> ');
+  }
+
+  function syncPreview() {
+    var scene = S.scene.trim(), tag = S.tag, old = S.old.trim(), neu = S.neu.trim();
+    var hasRoutine = !!(S.when.trim() || S.how.trim() || S.what.trim());
+
+    var cTag = $('cTag');
+    if (tag) { cTag.hidden = false; cTag.textContent = tag; } else { cTag.hidden = true; }
+
+    var cScene = $('cScene');
+    cScene.className = 'c-scene' + (scene ? '' : ' is-empty');
+    cScene.textContent = scene ? '“' + scene + '”' : '아직 장면을 적지 않았습니다';
+
+    var cOld = $('cOld');
+    cOld.className = 'c-old' + (old ? '' : ' is-empty');
+    cOld.textContent = old || '오래된 가설이 여기에 옵니다';
+
+    var cNew = $('cNew');
+    cNew.className = 'c-new' + (neu ? '' : ' is-empty');
+    cNew.innerHTML = '<span class="hl">' + esc(neu || '새 가설이 여기에 옵니다') + '</span>';
+
+    var cAct = $('cAct');
+    cAct.className = 'c-act' + (hasRoutine ? '' : ' is-empty');
+    cAct.innerHTML = routineHtml();
+
+    $('cDate').textContent = todayLabel();
+    updateShare();
+  }
+
+  function todayLabel() {
+    var d = new Date();
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate());
+  }
+
+  function setStatus(msg, isErr) {
+    var el = $('stat');
+    el.textContent = msg || '';
+    el.className = 'stat' + (isErr ? ' err' : '');
+  }
+
+  /* ============================ 4-2. 공유 문구 · 토스트 ============================ */
+  function shareBody() {
+    var r = [S.when.trim(), S.how.trim(), S.what.trim()].filter(Boolean).join(' → ');
+    return '[오늘의 가설 전환]' +
+      '\n• 장면: ' + (S.scene.trim() || '—') +
+      '\n• 오래된 가설: ' + (S.old.trim() || '—') +
+      '\n• 새 가설: ' + (S.neu.trim() || '—') +
+      '\n• 1가지 루틴: ' + (r || '—') +
+      '\n\n#필통의뇌과학경영 #뇌과학경영 #스키마전환 #1인기업실행';
+  }
+
+  function updateShare() {
+    var el = $('shareText');
+    if (!el) return;
+    el.value = shareBody();
+    if ($('shareBox') && $('shareBox').open) sizeShare();
+  }
+
+  /* 문구가 잘리지 않게 상자 높이를 내용에 맞춘다 */
+  function sizeShare() {
+    var el = $('shareText');
+    if (!el) return;
+    el.style.height = 'auto';
+    if (el.scrollHeight > 0) el.style.height = (el.scrollHeight + 2) + 'px';
+  }
+
+  function selectShare() {
+    var el = $('shareText');
+    if (!el) return;
+    try {
+      el.focus({ preventScroll: false });
+      el.select();
+      el.setSelectionRange(0, el.value.length);
+    } catch (e) {}
+  }
+
+  var toastTimer = null;
+  function toast(msg, isWarn) {
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'toast show' + (isWarn ? ' warn' : '');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.className = 'toast' + (isWarn ? ' warn' : ''); }, 2800);
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e2) {}
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function copyShare() {
+    var text = shareBody();
+    var box = $('shareBox');
+    /* 앱 화면에서는 클립보드 API가 막혀 있어, 문구를 항상 펼쳐 두고 직접 고를 수 있게 한다 */
+    if (box) { box.open = true; sizeShare(); }
+    if (legacyCopy(text)) {
+      toast('복사됐어요! 인스타·스레드에 바로 붙여넣으세요');
+    } else {
+      selectShare();
+      toast('선택된 문구를 길게 눌러 ‘복사’를 눌러 주세요.', true);
+    }
+  }
+
+  function updateNext() {
+    $('toStep2').disabled = !(S.scene.trim() !== '' || S.tag !== '' || S.group !== '');
+  }
+
+  function setStep(n, initial) {
+    if (n < 1 || n > 3) n = 1;
+    S.step = n;
+    ssSet('sr_step', String(n));
+    $('step1').hidden = (n !== 1);
+    $('step2').hidden = (n !== 2);
+    $('step3').hidden = (n !== 3);
+    paintNav();
+    if (n === 2) { renderEEG(); paintInsight(); }
+    if (n === 3) {
+      if (!initial) autoFill();
+      renderGuide();
+      syncPreview();
+      setStatus('');
+    }
+    closeConfirm();
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
+  /* ============================ 5. 자동 채움 ============================ */
+  function autoFill() {
+    var r = repOf();
+    if (!r) return;
+    applyField('old', r.old);
+    applyField('neu', r.neu);
+  }
+
+  function applyField(f, val) {
+    var cur = S[f] || '';
+    var isAuto = (cur === AUTO[f]);
+    var neverFilled = (cur.trim() === '' && !FILLED[f]);
+    if (!isAuto && !neverFilled) return;
+    S[f] = val;
+    AUTO[f] = val;
+    FILLED[f] = true;
+    var el = $(FIELD_EL[f]);
+    if (el) el.value = val;
+    lsSet(FIELD_KEY[f], val);
+  }
+
+  /* ============================ 6. 비우기 ============================ */
+  function closeConfirm() {
+    var box = $('confirmBox');
+    if (box) { box.hidden = true; box.className = 'confirm'; }
+  }
+
+  function doReset() {
+    for (var i = 1; i <= QS.length; i++) lsDel(qkey(i));
+    lsDel(KEY.scene); lsDel(KEY.tag); lsDel(KEY.old); lsDel(KEY.neu);
+    lsDel(KEY.when); lsDel(KEY.how); lsDel(KEY.what);
+
+    S.scene = ''; S.tag = ''; S.old = ''; S.neu = '';
+    S.when = ''; S.how = ''; S.what = ''; S.rep = '';
+    for (var j = 0; j < QS.length; j++) S.q[QS[j].id] = false;
+
+    AUTO.old = ''; AUTO.neu = ''; AUTO.when = ''; AUTO.how = ''; AUTO.what = '';
+    FILLED.old = false; FILLED.neu = false;
+    FILLED.when = false; FILLED.how = false; FILLED.what = false;
+
+    ssSet('sr_rep', '');
+    S.group = '';
+    lsDel(KEY.group);
+    $('scene').value = '';
+    $('oldRule').value = '';
+    $('newRule').value = '';
+    $('rWhen').value = '';
+    $('rHow').value = '';
+    $('rWhat').value = '';
+    paintTags();
+    paintGroups();
+    paintQuestions();
+    updateNext();
+    setStep(1);
+  }
+
+  /* ============================ 7. PNG 카드 ============================ */
+  function cardText() {
+    return {
+      tag: S.tag || '',
+      scene: S.scene.trim(),
+      old: S.old.trim(),
+      neu: S.neu.trim(),
+      when: S.when.trim(),
+      how: S.how.trim(),
+      what: S.what.trim(),
+      date: todayLabel()
+    };
+  }
+
+  function wrapLines(g, text, maxW) {
+    var out = [], line = '', chars = String(text).split('');
+    for (var i = 0; i < chars.length; i++) {
+      var t = line + chars[i];
+      if (g.measureText(t).width > maxW && line !== '') {
+        out.push(line);
+        line = (chars[i] === ' ') ? '' : chars[i];
+      } else {
+        line = t;
+      }
+    }
+    if (line !== '') out.push(line);
+    return out;
+  }
+
+  /* 언제 → 어떻게 → 무엇을 을 색을 달리해 한 줄기로 흘려 그린다 */
+  function flowTokens(d) {
+    var t = [];
+    if (d.when) t.push({ s: d.when, c: '#8A6A22' });
+    if (d.how) { if (t.length) t.push({ s: ' → ', c: '#C89D4A' }); t.push({ s: d.how, c: '#55636D' }); }
+    if (d.what) { if (t.length) t.push({ s: ' → ', c: '#C89D4A' }); t.push({ s: d.what, c: '#16242F' }); }
+    return t;
+  }
+
+  function flowLayout(g, tokens, x0, y0, maxW, lineH) {
+    var x = 0, y = y0, lines = 1, i, t, rest, chunk, w;
+    for (i = 0; i < tokens.length; i++) {
+      t = tokens[i];
+      rest = t.s;
+      while (rest.length) {
+        var room = maxW - x;
+        g.font = g.__font;
+        if (g.measureText(rest).width <= room) { chunk = rest; }
+        else {
+          chunk = '';
+          for (var k = 1; k <= rest.length; k++) {
+            if (g.measureText(rest.slice(0, k)).width > room) break;
+            chunk = rest.slice(0, k);
+          }
+          if (!chunk) {
+            if (x > 0) { x = 0; y += lineH; lines++; continue; }
+            chunk = rest.slice(0, 1);
+          }
+        }
+        rest = rest.slice(chunk.length);
+        w = g.measureText(chunk).width;
+        if (g.__draw) { g.fillStyle = t.c; g.fillText(chunk, x0 + x, y); }
+        x += w;
+        if (rest.length) { x = 0; y += lineH; lines++; }
+      }
+    }
+    return { y: y, lines: lines, endX: x };
+  }
+
+  function renderCard() {
+    var W = 1080, H = 1350, PAD = 84;
+    var d = cardText();
+    var cv = document.createElement('canvas');
+    cv.width = W;
+    cv.height = H;
+    var g = cv.getContext('2d');
+    if (!g) return null;
+
+    var probe = document.createElement('canvas').getContext('2d') || g;
+    /* 짧은 카드는 글자를 키워 여백을 메우고, 긴 카드는 줄여 넘침을 막는다 */
+    var ladder = [1.14, 1.07, 1, 0.92, 0.84, 0.78];
+    var sc = 1, dy = 0, L = null;
+    for (var i = 0; i < ladder.length; i++) {
+      sc = ladder[i];
+      L = layout(d, probe, W, H, PAD, sc, false, 0);
+      if (L.contentEnd <= H - 120) break;
+    }
+
+    /* 남는 여백은 위아래로 고르게 나눈다 */
+    var top = Math.round(214 + 92 * sc);
+    var room = (H - 74 - 40) - top;
+    var used = L.contentEnd - top;
+    if (used < room) dy = Math.round(Math.min((room - used) * 0.5, 80));
+
+    layout(d, g, W, H, PAD, sc, true, dy);
+    return cv;
+  }
+
+  /*
+    같은 배치 함수가 재어 보고(그리지 않음) 그린다.
+  */
+  function layout(d, g, W, H, PAD, sc, draw, dy) {
+    var maxW = W - PAD * 2;
+    var y = 0, i, lines, r;
+
+    g.__draw = !!draw;
+    var f = function (weight, size, serif) {
+      return weight + ' ' + Math.round(size * sc) + 'px ' + (serif ? 'Hahmlet, "Nanum Myeongjo", serif' : 'Pretendard, sans-serif');
+    };
+    var fBrand = f(700, 21);
+    var fTitle = f(600, 44, true);
+    var fLab = f(700, 21);
+    var fScene = f(400, 34);
+    var fOld = f(400, 33);
+    var fNew = f(700, 38);
+    var fAct = f(700, 35);
+    var fTag = f(700, 22);
+    var fFoot = f(400, 22);
+
+    if (draw) {
+      g.fillStyle = '#F7F6F2';
+      g.fillRect(0, 0, W, H);
+      g.fillStyle = '#10263A';
+      g.fillRect(0, 0, W, 214);
+      g.fillStyle = '#C89D4A';
+      g.fillRect(0, 214, W, 5);
+      /* 오른쪽 위 마스코트 배지 — 이 카드에만 있는 표식 */
+      drawMascot(g, W - 116, 107, 76);
+    }
+
+    /* 머리 */
+    if (draw) {
+      g.textBaseline = 'alphabetic';
+      g.fillStyle = '#D9B76A';
+      g.font = fBrand;
+      g.fillText('필통의 뇌과학 경영', PAD, 78);
+      g.fillStyle = '#F7F6F2';
+      g.font = fTitle;
+      g.fillText('1장 가설 전환 카드', PAD, Math.round(146 * sc) + (1 - sc) * 22);
+    }
+    y = Math.round(214 + 92 * sc) + (dy || 0);
+
+    /* 상황 태그 */
+    if (d.tag) {
+      g.font = fTag;
+      var tw = g.measureText(d.tag).width;
+      if (draw) {
+        g.strokeStyle = '#C89D4A';
+        g.lineWidth = 2;
+        roundRect(g, PAD, y - Math.round(28 * sc), tw + 40, Math.round(46 * sc), Math.round(23 * sc));
+        g.stroke();
+        g.fillStyle = '#8A6A22';
+        g.fillText(d.tag, PAD + 20, y + Math.round(2 * sc));
+      }
+      y += Math.round(72 * sc);
+    }
+
+    /* 장면 */
+    if (d.scene) {
+      g.font = fScene;
+      lines = wrapLines(g, '“' + d.scene + '”', maxW - 30).slice(0, 3);
+      if (draw) {
+        g.fillStyle = '#C89D4A';
+        g.fillRect(PAD, y - Math.round(30 * sc), 4, lines.length * Math.round(52 * sc));
+        g.fillStyle = '#55636D';
+        g.font = fScene;
+      }
+      for (i = 0; i < lines.length; i++) {
+        if (draw) g.fillText(lines[i], PAD + 22, y);
+        y += Math.round(52 * sc);
+      }
+      y += Math.round(24 * sc);
+    }
+
+    /* 오래된 가설 */
+    g.font = fLab;
+    if (draw) { g.fillStyle = '#8A6A22'; g.fillText('오래된 가설', PAD, y); }
+    y += Math.round(50 * sc);
+    g.font = fOld;
+    lines = wrapLines(g, d.old || '—', maxW).slice(0, 3);
+    for (i = 0; i < lines.length; i++) {
+      var lw = g.measureText(lines[i]).width;
+      if (draw) {
+        g.fillStyle = '#8A949B';
+        g.font = fOld;
+        g.fillText(lines[i], PAD, y);
+        g.strokeStyle = '#C89D4A';
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(PAD - 3, y - Math.round(11 * sc));
+        g.lineTo(PAD + lw + 3, y - Math.round(13 * sc));
+        g.stroke();
+      }
+      y += Math.round(48 * sc);
+    }
+    y += Math.round(32 * sc);
+
+    /* 화살표 */
+    if (draw) {
+      g.fillStyle = '#C89D4A';
+      g.font = f(700, 30);
+      g.fillText('↓', PAD, y);
+    }
+    y += Math.round(56 * sc);
+
+    /* 새 가설 */
+    g.font = fLab;
+    if (draw) { g.fillStyle = '#8A6A22'; g.fillText('새 가설', PAD, y); }
+    y += Math.round(52 * sc);
+    g.font = fNew;
+    lines = wrapLines(g, d.neu || '—', maxW).slice(0, 4);
+    for (i = 0; i < lines.length; i++) {
+      var lw2 = g.measureText(lines[i]).width;
+      if (draw) {
+        g.fillStyle = 'rgba(200,157,74,.28)';
+        g.fillRect(PAD - 6, y - Math.round(29 * sc), lw2 + 12, Math.round(35 * sc));
+        g.fillStyle = '#16242F';
+        g.font = fNew;
+        g.fillText(lines[i], PAD, y);
+      }
+      y += Math.round(55 * sc);
+    }
+    y += Math.round(34 * sc);
+
+    /* 실행 루틴 — 언제 → 어떻게 → 무엇을 */
+    g.font = fLab;
+    if (draw) { g.fillStyle = '#8A6A22'; g.fillText('나의 1가지 실행 루틴', PAD, y); }
+    y += Math.round(52 * sc);
+
+    g.__font = fAct;
+    g.font = fAct;
+    var toks = flowTokens(d);
+    if (!toks.length) toks = [{ s: '—', c: '#16242F' }];
+    r = flowLayout(g, toks, PAD, y, maxW, Math.round(50 * sc));
+    /* 줄 수가 많으면 넘칠 수 있으니 여기서 y를 고정 (최대 3줄 = 150) */
+    y += Math.max(1, Math.min(r.lines, 3)) * Math.round(50 * sc);
+
+    /* 꼬리 */
+    var footY = H - 74;
+    if (draw) {
+      g.strokeStyle = 'rgba(16,38,58,.18)';
+      g.lineWidth = 1;
+      g.beginPath(); g.moveTo(PAD, footY - 30); g.lineTo(W - PAD, footY - 30); g.stroke();
+      g.fillStyle = '#8A949B';
+      g.font = fFoot;
+      g.fillText('브레인 가드너 필통(FeelTong)', PAD, footY);
+      var dw = g.measureText(d.date).width;
+      g.fillText(d.date, W - PAD - dw, footY);
+      g.font = f(400, 19);
+      g.fillText('제프리 영의 초기 부적응 도식 개념을 일상어로 옮긴 자기관찰·교육용 도구입니다.', PAD, H - 26);
+    }
+    return { contentEnd: y, end: Math.max(y, footY) };
+  }
+
+  /* 학사모 쓴 필통 — 원형 배지로 카드 머리에 넣는다 */
+  function drawMascot(g, cx, cy, r) {
+    g.save();
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.fillStyle = '#0A1A28';
+    g.fill();
+    g.clip();
+    if (MASCOT.complete && MASCOT.naturalWidth) {
+      g.drawImage(MASCOT, cx - r, cy - r, r * 2, r * 2);
+    }
+    g.restore();
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.strokeStyle = '#C89D4A';
+    g.lineWidth = 3;
+    g.stroke();
+    g.beginPath();
+    g.arc(cx, cy, r + 7, 0, Math.PI * 2);
+    g.strokeStyle = 'rgba(200,157,74,.35)';
+    g.lineWidth = 1.5;
+    g.stroke();
+  }
+
+  function roundRect(g, x, y, w, h, r2) {
+    g.beginPath();
+    g.moveTo(x + r2, y);
+    g.lineTo(x + w - r2, y);
+    g.arcTo(x + w, y, x + w, y + r2, r2);
+    g.lineTo(x + w, y + h - r2);
+    g.arcTo(x + w, y + h, x + w - r2, y + h, r2);
+    g.lineTo(x + r2, y + h);
+    g.arcTo(x, y + h, x, y + h - r2, r2);
+    g.lineTo(x, y + r2);
+    g.arcTo(x, y, x + r2, y, r2);
+    g.closePath();
+  }
+
+  function savePng() {
+    var missing = [];
+    if (!S.when.trim()) missing.push('언제');
+    if (!S.what.trim()) missing.push('무엇을');
+    if (missing.length) {
+      var labeled = [];
+      for (var m = 0; m < missing.length; m++) labeled.push('‘' + missing[m] + '’');
+      setStatus('실행 루틴의 ' + labeled.join(' · ') + ' 칸을 먼저 채워 주세요.', true);
+      var firstEl = !S.when.trim() ? $('rWhen') : $('rWhat');
+      try { firstEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+      try { firstEl.focus({ preventScroll: true }); } catch (e2) {}
+      return;
+    }
+    if (!S.how.trim()) setStatus('‘어떻게’가 비어 있어 두 단계로만 적었습니다. 작은 방법을 넣으면 더 해 보기 쉬워집니다.');
+
+    try {
+      var cv = renderCard();
+      if (!cv) throw new Error('no canvas');
+      var a = $('pngLink');
+      a.href = cv.toDataURL('image/png');
+      a.click();
+      if (S.how.trim()) setStatus('카드를 이미지로 저장했습니다. 사진첩이나 저장 위치를 확인해 주세요.');
+    } catch (e) {
+      setStatus('이 화면에서는 이미지 저장이 잠겨 있습니다. 카드를 손가락으로 길게 눌러 캡처해 주세요.', true);
+    }
+  }
+
+  /* ============================ 8. 연결 ============================ */
+  function bindInputs() {
+    $('scene').value = S.scene;
+    $('oldRule').value = S.old;
+    $('newRule').value = S.neu;
+    $('rWhen').value = S.when;
+    $('rHow').value = S.how;
+    $('rWhat').value = S.what;
+
+    $('scene').addEventListener('input', function () {
+      S.scene = this.value;
+      lsSet(KEY.scene, this.value);
+      updateNext();
+      if (S.step === 3) syncPreview();
+    });
+
+    $('oldRule').addEventListener('input', function () {
+      S.old = this.value;
+      lsSet(KEY.old, this.value);
+      $('fOld').className = 'field';
+      syncPreview();
+    });
+    $('newRule').addEventListener('input', function () {
+      S.neu = this.value;
+      lsSet(KEY.neu, this.value);
+      if (this.value.trim()) $('fNew').className = 'field';
+      syncPreview();
+    });
+
+    var rout = [
+      ['rWhen', 'when', KEY.when],
+      ['rHow', 'how', KEY.how],
+      ['rWhat', 'what', KEY.what]
+    ];
+    for (var i = 0; i < rout.length; i++) {
+      (function (elId, f, key) {
+        $(elId).addEventListener('input', function () {
+          S[f] = this.value;
+          lsSet(key, this.value);
+          syncPreview();
+          if (S.step === 3) setStatus('');
+        });
+      })(rout[i][0], rout[i][1], rout[i][2]);
+    }
+  }
+
+  function toggleQuestion(id) {
+    S.q[id] = !S.q[id];
+    lsSet(qkey(parseInt(id.slice(1), 10)), S.q[id] ? '1' : '0');
+    paintQuestions();
+    paintInsight();
+  }
+
+  function chooseRep(id) {
+    if (!S.q[id]) return;
+    S.rep = id;
+    ssSet('sr_rep', id);
+    paintInsight();
+    autoFill();
+    syncPreview();
+  }
+
+  function chooseGroup(id) {
+    S.group = (S.group === id) ? '' : id;
+    lsSet(KEY.group, S.group);
+    paintGroups();
+    updateNext();
+    if (S.step === 2) renderEEG();
+    if (S.step === 3) renderGuide();
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+
+    if (act === 'nav') { setStep(parseInt(el.getAttribute('data-s'), 10), false); return; }
+    if (act === 'next') { setStep(parseInt(el.getAttribute('data-to'), 10), false); return; }
+
+    if (act === 'tag') {
+      var v = el.getAttribute('data-v');
+      S.tag = (S.tag === v) ? '' : v;
+      lsSet(KEY.tag, S.tag);
+      paintTags();
+      updateNext();
+      if (S.step === 3) syncPreview();
+      return;
+    }
+    if (act === 'q') { toggleQuestion(el.getAttribute('data-q')); return; }
+    if (act === 'rep') { chooseRep(el.getAttribute('data-v')); return; }
+    if (act === 'grp') { chooseGroup(el.getAttribute('data-v')); return; }
+
+    if (act === 'copy') { copyShare(); return; }
+
+    if (act === 'png') { savePng(); return; }
+
+    if (act === 'reset') {
+      var box = $('confirmBox');
+      box.hidden = false;
+      box.className = 'confirm warnlive';
+      try { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (er) {}
+      return;
+    }
+    if (act === 'reset-no') { closeConfirm(); return; }
+    if (act === 'reset-yes') { doReset(); return; }
+  });
+
+  /* ============================ 9. 시작 ============================ */
+  load();
+  buildGroups();
+  paintGroups();
+  buildQuestions();
+  paintTags();
+  bindInputs();
+  updateNext();
+  updateShare();
+  var sb = $('shareBox');
+  if (sb) sb.addEventListener('toggle', sizeShare);
+  setStep(S.step, true);
+})();
+</script>
+</body>
+</html>
